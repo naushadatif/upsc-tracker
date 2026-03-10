@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPSC 2027 — Atif's Revision Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0b09;
+    --bg2: #111008;
+    --bg3: #161410;
+    --border: #1e1a10;
+    --border2: #2a2415;
+    --gold: #c2783c;
+    --gold-dim: #7a4a20;
+    --text: #f0ece4;
+    --text-dim: #8a7a5a;
+    --text-muted: #4a3a22;
+    --red: #d95555;
+    --amber: #d4943a;
+    --green: #4ec97a;
+    --blue: #4a8fd4;
+    --purple: #9a5cd4;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', sans-serif;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 { font-family: 'Lora', serif; font-weight: 400; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(160deg, #1a1208 0%, #0c0b09 60%);
+    border-bottom: 1px solid var(--border2);
+    padding: 28px 36px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-sub { font-size: 10px; letter-spacing: 0.25em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
+  .header h1 { font-size: 24px; color: var(--text); letter-spacing: -0.01em; }
+  .header-date { margin-top: 4px; font-size: 12px; color: var(--text-muted); font-style: italic; }
+
+  .btn {
+    background: var(--gold);
+    border: none;
+    color: #fff;
+    padding: 9px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'Lora', serif;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #d4884c; }
+  .btn:active { transform: scale(0.97); }
+  .btn-ghost {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text-dim);
+  }
+  .btn-ghost:hover { background: var(--border); }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-danger { background: #5a1a1a; color: var(--red); border: 1px solid #3a1010; }
+  .btn-danger:hover { background: #6a2020; }
+
+  /* MAIN */
+  .main { padding: 28px 36px; max-width: 1060px; margin: 0 auto; }
+
+  /* ADD FORM */
+  .add-form {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    display: none;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .add-form.open { display: flex; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; }
+  .form-group input, .form-group select {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: 'Source Sans 3', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--gold-dim); }
+  .form-group input { min-width: 260px; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--gold);
+  }
+  .stat-value { font-size: 26px; font-family: 'Lora', serif; color: var(--gold); letter-spacing: -0.02em; line-height: 1; }
+  .stat-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 4px; }
+
+  /* ANSWER LOG */
+  .answer-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .answer-panel .label-block { flex: 1; min-width: 140px; }
+  .answer-panel .label-block .title { font-size: 11px; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 2px; }
+  .answer-panel .label-block .sub { font-size: 12px; color: var(--text-muted); }
+  .counter { display: flex; align-items: center; gap: 8px; }
+  .counter-btn {
+    background: var(--border);
+    border: none;
+    color: var(--text);
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .counter-btn:hover { background: var(--border2); }
+  .counter-num { font-size: 22px; min-width: 30px; text-align: center; color: var(--gold); font-family: 'Lora', serif; }
+  .heat-grid { display: flex; gap: 5px; flex-wrap: wrap; }
+  .heat-cell {
+    width: 26px; text-align: center;
+  }
+  .heat-box {
+    width: 26px; height: 26px;
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    color: var(--text);
+    transition: transform 0.15s;
+  }
+  .heat-box:hover { transform: scale(1.15); }
+  .heat-date { font-size: 9px; color: var(--text-muted); margin-top: 2px; }
+
+  /* SRS bar */
+  .srs-bar {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .srs-bar .srs-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; margin-right: 6px; }
+  .srs-pill {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--gold);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .srs-arrow { color: var(--border2); font-size: 12px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: 'Source Sans 3', sans-serif;
+    transition: all 0.15s;
+  }
+  .tab:hover { border-color: var(--border2); color: var(--text-dim); }
+  .tab.active { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+  /* TOPIC LIST */
+  .topic-list { display: flex; flex-direction: column; gap: 8px; }
+  .topic-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    transition: border-color 0.2s;
+  }
+  .topic-card:hover { border-color: var(--border2); }
+  .topic-info { flex: 1; min-width: 180px; }
+  .topic-title { font-size: 14px; color: var(--text); margin-bottom: 4px; }
+  .topic-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .topic-actions { display: flex; align-items: center; gap: 8px; }
+  .status-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .rev-dots { display: flex; gap: 3px; }
+  .rev-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border2);
+  }
+  .rev-dot.done { background: var(--gold); }
+
+  .empty-state { text-align: center; color: var(--text-muted); padding: 44px 0; font-size: 13px; letter-spacing: 0.05em; font-style: italic; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 44px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    text-align: center;
+    padding-bottom: 32px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 28px 32px;
+    max-width: 400px;
+    width: 90%;
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 8px; }
+  .modal p { color: var(--text-dim); font-size: 13px; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  @media (max-width: 600px) {
+    .header, .main { padding: 18px 18px; }
+    .form-group input { min-width: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-sub">UPSC 2027 · Atif's Preparation</div>
+    <h1>Revision Command Centre</h1>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+  <button class="btn" onclick="toggleAddForm()">+ Add Topic</button>
+</div>
+
+<div class="main">
+
+  <!-- ADD FORM -->
+  <div class="add-form" id="addForm">
+    <div class="form-group" style="flex:2">
+      <label>Topic Name</label>
+      <input type="text" id="newTitle" placeholder="e.g. Directive Principles of State Policy" onkeydown="if(event.key==='Enter') addTopic()">
+    </div>
+    <div class="form-group">
+      <label>Subject</label>
+      <select id="newSubject">
+        <option value="history">History</option>
+        <option value="polity">Polity</option>
+        <option value="geography">Geography</option>
+        <option value="economy">Economy</option>
+        <option value="environment">Environment</option>
+        <option value="science">Science & Tech</option>
+        <option value="current">Current Affairs</option>
+        <option value="ethics">Ethics (GS4)</option>
+      </select>
+    </div>
+    <button class="btn btn-sm" onclick="addTopic()">Add</button>
+    <button class="btn btn-ghost btn-sm" onclick="toggleAddForm()">Cancel</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid" id="statsGrid"></div>
+
+  <!-- ANSWER LOG -->
+  <div class="answer-panel">
+    <div class="label-block">
+      <div class="title">Log Today's Answer Writing</div>
+      <div class="sub" id="todayAnswerCount">Today: 0 answers</div>
+    </div>
+    <div class="counter">
+      <button class="counter-btn" onclick="changeCount(-1)">−</button>
+      <div class="counter-num" id="counterNum">0</div>
+      <button class="counter-btn" onclick="changeCount(1)">+</button>
+      <button class="btn btn-sm" onclick="logAnswers()" style="margin-left:6px">Log</button>
+    </div>
+    <div class="heat-grid" id="heatGrid"></div>
+  </div>
+
+  <!-- SRS BAR -->
+  <div class="srs-bar">
+    <span class="srs-label">Spaced Repetition</span>
+    <span class="srs-pill">R1: +1d</span><span class="srs-arrow">→</span>
+    <span class="srs-pill">R2: +3d</span><span class="srs-arrow">→</span>
+    <span class="srs-pill">R3: +7d</span><span class="srs-arrow">→</span>
+    <span class="srs-pill">R4: +14d</span><span class="srs-arrow">→</span>
+    <span class="srs-pill">R5: +30d</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- TOPIC LIST -->
+  <div class="topic-list" id="topicList"></div>
+
+  <div class="footer">
+    DATA SAVED LOCALLY ON YOUR DEVICE · UPSC 2027 · 1% BETTER EVERY DAY
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>Delete Topic?</h3>
+    <p>This will permanently remove the topic and all its revision history. This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUBJECTS = {
+  history:     { name: "History",       color: "#c2783c" },
+  polity:      { name: "Polity",        color: "#4a8fd4" },
+  geography:   { name: "Geography",     color: "#4ec97a" },
+  economy:     { name: "Economy",       color: "#d4c43a" },
+  environment: { name: "Environment",   color: "#7ac23c" },
+  science:     { name: "Science & Tech",color: "#9a5cd4" },
+  current:     { name: "Current Affairs",color: "#d45555" },
+  ethics:      { name: "Ethics (GS4)",  color: "#3cc2c2" },
+};
+
+const SRS = [1, 3, 7, 14, 30];
+
+// ---- Storage ----
+function load(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch { return def; }
+}
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+let topics = load("upsc_topics", []);
+let answerLog = load("upsc_answers", []);
+let activeTab = "due";
+let pendingCount = 0;
+let deleteTargetId = null;
+
+// ---- Date Helpers ----
+function todayStr() { return new Date().toISOString().split("T")[0]; }
+function formatDate(d) {
+  return new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+function daysBetween(d1, d2) {
+  return Math.floor((new Date(d2) - new Date(d1)) / 86400000);
+}
+function getNextRev(revisions) {
+  if (!revisions || !revisions.length) return null;
+  const interval = SRS[Math.min(revisions.length, SRS.length - 1)];
+  const last = new Date(revisions[revisions.length - 1]);
+  last.setDate(last.getDate() + interval);
+  return last.toISOString().split("T")[0];
+}
+function getStatus(topic) {
+  if (!topic.revisions || !topic.revisions.length) return "unrevised";
+  const next = getNextRev(topic.revisions);
+  const today = todayStr();
+  if (next <= today) return "due";
+  if (daysBetween(today, next) <= 2) return "soon";
+  return "good";
+}
+
+const STATUS_COLORS = { due: "#d95555", soon: "#d4943a", good: "#4ec97a", unrevised: "#5a5040" };
+const STATUS_LABELS = { due: "Due Now", soon: "Due Soon", good: "On Track", unrevised: "Not Revised" };
+
+// ---- Render ----
+function render() {
+  save("upsc_topics", topics);
+  save("upsc_answers", answerLog);
+  renderHeader();
+  renderStats();
+  renderAnswerPanel();
+  renderTabs();
+  renderTopics();
+}
+
+function renderHeader() {
+  document.getElementById("headerDate").textContent =
+    formatDate(todayStr()) + " · 1% better, every day.";
+}
+
+function renderStats() {
+  const due = topics.filter(t => getStatus(t) === "due").length;
+  const total = topics.reduce((a, t) => a + (t.revisions?.length || 0), 0);
+  const answers = answerLog.reduce((a, l) => a + l.count, 0);
+  const streak = calcStreak();
+
+  const stats = [
+    { label: "Topics Tracked", value: topics.length, color: "#c2783c" },
+    { label: "Due Today",       value: due,           color: due > 0 ? "#d95555" : "#4ec97a" },
+    { label: "Total Revisions", value: total,         color: "#4a8fd4" },
+    { label: "Answers Written", value: answers,       color: "#9a5cd4" },
+    { label: "Writing Streak",  value: streak + "d",  color: "#d4943a" },
+  ];
+
+  document.getElementById("statsGrid").innerHTML = stats.map(s => `
+    <div class="stat-card" style="border-left-color:${s.color}">
+      <div class="stat-value" style="color:${s.color}">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  `).join("");
+}
+
+function calcStreak() {
+  let count = 0;
+  const today = new Date(todayStr());
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split("T")[0];
+    if (answerLog.find(l => l.date === ds)) count++;
+    else break;
+  }
+  return count;
+}
+
+function renderAnswerPanel() {
+  const todayEntry = answerLog.find(l => l.date === todayStr());
+  document.getElementById("todayAnswerCount").textContent = `Today: ${todayEntry?.count || 0} answers`;
+  document.getElementById("counterNum").textContent = pendingCount;
+
+  const last7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().split("T")[0];
+    const entry = answerLog.find(l => l.date === ds);
+    last7.push({ date: ds, count: entry?.count || 0 });
+  }
+
+  document.getElementById("heatGrid").innerHTML = last7.map(l => {
+    const bg = l.count >= 5 ? "#c2783c" : l.count >= 3 ? "#7a4a20" : l.count > 0 ? "#3a2810" : "#1a1408";
+    const label = l.date.slice(5);
+    return `<div class="heat-cell">
+      <div class="heat-box" style="background:${bg}" title="${l.count} answers on ${l.date}">${l.count || ""}</div>
+      <div class="heat-date">${label}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderTabs() {
+  const counts = {
+    due:      topics.filter(t => getStatus(t) === "due").length,
+    soon:     topics.filter(t => getStatus(t) === "soon").length,
+    unrevised:topics.filter(t => getStatus(t) === "unrevised").length,
+    good:     topics.filter(t => getStatus(t) === "good").length,
+    all:      topics.length,
+  };
+  const tabDefs = [
+    { key: "due",       label: `Due Now (${counts.due})` },
+    { key: "soon",      label: `Due Soon (${counts.soon})` },
+    { key: "unrevised", label: `Not Revised (${counts.unrevised})` },
+    { key: "good",      label: `On Track (${counts.good})` },
+    { key: "all",       label: `All (${counts.all})` },
+  ];
+  document.getElementById("tabs").innerHTML = tabDefs.map(t =>
+    `<button class="tab ${activeTab === t.key ? 'active' : ''}" onclick="setTab('${t.key}')">${t.label}</button>`
+  ).join("");
+}
+
+function renderTopics() {
+  const filtered = topics.filter(t => {
+    if (activeTab === "all") return true;
+    return getStatus(t) === activeTab;
+  });
+
+  if (!filtered.length) {
+    document.getElementById("topicList").innerHTML = `<div class="empty-state">No topics here yet.</div>`;
+    return;
+  }
+
+  document.getElementById("topicList").innerHTML = filtered.map(t => {
+    const subj = SUBJECTS[t.subject] || { name: t.subject, color: "#888" };
+    const status = getStatus(t);
+    const next = getNextRev(t.revisions);
+    const revCount = t.revisions?.length || 0;
+    const maxDots = SRS.length;
+
+    const dots = Array.from({ length: maxDots }, (_, i) =>
+      `<div class="rev-dot ${i < revCount ? 'done' : ''}"></div>`
+    ).join("");
+
+    const metaText = revCount === 0
+      ? "Never revised"
+      : `Revised ${revCount}× · Next: ${next ? formatDate(next) : "—"}`;
+
+    return `
+      <div class="topic-card" style="border-left:3px solid ${subj.color}22; border-left-color:${subj.color}55">
+        <div class="topic-info">
+          <div class="topic-title">${escHtml(t.title)}</div>
+          <div class="topic-meta">
+            <span class="tag" style="background:${subj.color}20;color:${subj.color}">${subj.name}</span>
+            <span style="font-size:11px;color:var(--text-muted)">${metaText}</span>
+            <div class="rev-dots">${dots}</div>
+          </div>
+        </div>
+        <div class="topic-actions">
+          <span class="status-badge" style="background:${STATUS_COLORS[status]}18;color:${STATUS_COLORS[status]}">${STATUS_LABELS[status]}</span>
+          <button class="btn btn-sm" onclick="markRevised(${t.id})">✓ Mark Revised</button>
+          <button class="btn btn-ghost btn-sm btn-danger" onclick="openDeleteModal(${t.id})" title="Delete topic">✕</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ---- Actions ----
+function toggleAddForm() {
+  const form = document.getElementById("addForm");
+  form.classList.toggle("open");
+  if (form.classList.contains("open")) document.getElementById("newTitle").focus();
+}
+
+function addTopic() {
+  const title = document.getElementById("newTitle").value.trim();
+  const subject = document.getElementById("newSubject").value;
+  if (!title) return;
+  topics.unshift({ id: Date.now(), title, subject, addedOn: todayStr(), revisions: [] });
+  document.getElementById("newTitle").value = "";
+  document.getElementById("addForm").classList.remove("open");
+  activeTab = "unrevised";
+  render();
+}
+
+function markRevised(id) {
+  topics = topics.map(t =>
+    t.id === id ? { ...t, revisions: [...(t.revisions || []), todayStr()] } : t
+  );
+  render();
+}
+
+function setTab(tab) { activeTab = tab; render(); }
+
+function changeCount(delta) {
+  pendingCount = Math.max(0, pendingCount + delta);
+  document.getElementById("counterNum").textContent = pendingCount;
+}
+
+function logAnswers() {
+  if (pendingCount <= 0) return;
+  const today = todayStr();
+  const existing = answerLog.find(l => l.date === today);
+  if (existing) answerLog = answerLog.map(l => l.date === today ? { ...l, count: l.count + pendingCount } : l);
+  else answerLog.push({ date: today, count: pendingCount });
+  pendingCount = 0;
+  render();
+}
+
+function openDeleteModal(id) { deleteTargetId = id; document.getElementById("deleteModal").classList.add("open"); }
+function closeDeleteModal() { deleteTargetId = null; document.getElementById("deleteModal").classList.remove("open"); }
+function confirmDelete() {
+  if (deleteTargetId) topics = topics.filter(t => t.id !== deleteTargetId);
+  closeDeleteModal();
+  render();
+}
+
+// ---- Init ----
+render();
+</script>
+</body>
+</html>
